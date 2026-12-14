@@ -260,13 +260,25 @@
                           -fx-font-size: 12px;
                           -fx-font-family: 'Segoe UI', sans-serif;"/>
 
-            <Button text="↻  Mises à jour"
-                    onAction="#handleUpdateCheck"
-                    style="-fx-background-color: transparent;
-                           -fx-text-fill: #64748b;
-                           -fx-font-size: 13px;
-                           -fx-cursor: hand;
-                           -fx-font-family: 'Segoe UI', sans-serif;"/>
+            <HBox alignment="CENTER" spacing="4">
+                <Button text="↻  Mises à jour"
+                        onAction="#handleUpdateCheck"
+                        style="-fx-background-color: transparent;
+                               -fx-text-fill: #64748b;
+                               -fx-font-size: 13px;
+                               -fx-cursor: hand;
+                               -fx-font-family: 'Segoe UI', sans-serif;"/>
+
+                <Label fx:id="updateBadge"
+                       text="●"
+                       accessibleText="Mise à jour disponible"
+                       style="-fx-text-fill: #3b82f6;
+                              -fx-font-size: 18px;">
+                    <tooltip>
+                        <Tooltip text="Une nouvelle version est disponible"/>
+                    </tooltip>
+                </Label>
+            </HBox>
 
         </HBox>
     </bottom>

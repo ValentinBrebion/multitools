@@ -25,6 +25,11 @@ public class PdfController {
     }
 
     @FXML
+    private void openDeletePagesTool() {
+        navigateTo("/fxml/pdf/pdf-delete-pages.fxml", "Impossible d'ouvrir le module de suppression de pages.");
+    }
+
+    @FXML
     private void handleBack() {
         navigateTo("/fxml/main.fxml", "Impossible de revenir au menu principal.");
     }

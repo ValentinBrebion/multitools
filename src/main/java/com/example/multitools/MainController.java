@@ -1,5 +1,6 @@
 package com.example.multitools;
 
+import javafx.animation.FadeTransition;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.text.Normalizer;
@@ -24,6 +25,7 @@ import javafx.scene.Node;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
+import javafx.util.Duration;
 
 public class MainController {
     
@@ -38,6 +40,14 @@ public class MainController {
 
     @FXML
     private Label versionLabel;
+
+    @FXML
+    private Label updateBadge;
+
+    private UpdateChecker.UpdateInfo availableUpdate;
+    private FadeTransition updateBadgePulse;
+    private boolean checkingForUpdates;
+    private boolean showUpdateResultAfterCheck;
     
     @FXML
     public void initialize() {
@@ -49,6 +59,9 @@ public class MainController {
 
         searchField.textProperty().addListener((observable, oldValue, newValue) ->
                 filterToolCards(newValue));
+        updateBadge.setVisible(false);
+        updateBadge.setManaged(false);
+        checkForUpdates(false);
     }
 
     private void filterToolCards(String query) {
@@ -168,23 +181,72 @@ public class MainController {
     
     @FXML
     private void handleUpdateCheck() {
-        
-        Thread updateThread = new Thread(() -> {
-            com.example.multitools.update.UpdateChecker checker = new com.example.multitools.update.UpdateChecker();
-            com.example.multitools.update.UpdateChecker.UpdateInfo updateInfo = checker.checkForUpdates();
-            
-            javafx.application.Platform.runLater(() -> {
-                if (updateInfo.hasUpdate) {
-                    showUpdateDialog(updateInfo);
+        if (availableUpdate != null && availableUpdate.hasUpdate) {
+            showUpdateDialog(availableUpdate);
+            return;
+        }
+        checkForUpdates(true);
+    }
+
+    private void checkForUpdates(boolean showResult) {
+        if (checkingForUpdates) {
+            showUpdateResultAfterCheck |= showResult;
+            return;
+        }
+
+        checkingForUpdates = true;
+        Task<UpdateChecker.UpdateInfo> checkTask = new Task<>() {
+            @Override
+            protected UpdateChecker.UpdateInfo call() {
+                return new UpdateChecker().checkForUpdates();
+            }
+        };
+        checkTask.setOnSucceeded(event -> {
+            checkingForUpdates = false;
+            boolean shouldShowResult = showResult || showUpdateResultAfterCheck;
+            showUpdateResultAfterCheck = false;
+            availableUpdate = checkTask.getValue();
+            setUpdateBadgeVisible(availableUpdate.hasUpdate);
+            if (shouldShowResult) {
+                if (availableUpdate.hasUpdate) {
+                    showUpdateDialog(availableUpdate);
                 } else {
-                    showAlert("Mise à jour", "Vous utilisez déjà la dernière version de Multitools (" + 
-                            com.example.multitools.update.UpdateChecker.getCurrentVersion() + ")");
+                    showAlert("Mise à jour", "Vous utilisez déjà la dernière version de Multitools ("
+                            + UpdateChecker.getCurrentVersion() + ")");
                 }
-            });
+            }
         });
-        
+        checkTask.setOnFailed(event -> {
+            checkingForUpdates = false;
+            boolean shouldShowResult = showResult || showUpdateResultAfterCheck;
+            showUpdateResultAfterCheck = false;
+            Throwable error = checkTask.getException();
+            if (shouldShowResult || error != null) {
+                showAlert("Mise à jour", "La vérification a échoué : "
+                        + (error == null ? "erreur inconnue" : error.getMessage()));
+            }
+        });
+        Thread updateThread = new Thread(checkTask, "multitools-update-check");
         updateThread.setDaemon(true);
         updateThread.start();
+    }
+
+    private void setUpdateBadgeVisible(boolean visible) {
+        if (updateBadgePulse != null) {
+            updateBadgePulse.stop();
+            updateBadgePulse = null;
+        }
+        updateBadge.setVisible(visible);
+        updateBadge.setManaged(visible);
+        updateBadge.setOpacity(1);
+        if (visible) {
+            updateBadgePulse = new FadeTransition(Duration.millis(650), updateBadge);
+            updateBadgePulse.setFromValue(1);
+            updateBadgePulse.setToValue(0.2);
+            updateBadgePulse.setAutoReverse(true);
+            updateBadgePulse.setCycleCount(FadeTransition.INDEFINITE);
+            updateBadgePulse.play();
+        }
     }
     
     private void showUpdateDialog(com.example.multitools.update.UpdateChecker.UpdateInfo updateInfo) {
