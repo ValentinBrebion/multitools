@@ -30,6 +30,11 @@ public class PdfController {
     }
 
     @FXML
+    private void openRotateTool() {
+        navigateTo("/fxml/pdf/pdf-rotate.fxml", "Impossible d'ouvrir le module de rotation PDF.");
+    }
+
+    @FXML
     private void handleBack() {
         navigateTo("/fxml/main.fxml", "Impossible de revenir au menu principal.");
     }

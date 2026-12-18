@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.image.ImageView?>
+<?import com.example.multitools.ui.BackButton?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.multitools.tools.pdf.PdfRotateController"
+            stylesheets="@../style.css"
+            styleClass="root">
+
+    <top>
+        <HBox alignment="CENTER_LEFT"
+              spacing="12"
+              prefHeight="82"
+              style="-fx-background-color: #f5f7f9;
+                     -fx-border-color: #cbd5df;
+                     -fx-border-width: 0 0 1 0;
+                     -fx-padding: 0 20 0 20;">
+            <BackButton onAction="#handleBack"/>
+            <Label text="🔄"
+                   style="-fx-font-family: 'Segoe UI Emoji';
+                          -fx-font-size: 20px;"/>
+            <VBox spacing="2">
+                <Label text="Pivoter des pages"
+                       style="-fx-font-size: 20px;
+                              -fx-font-weight: bold;
+                              -fx-text-fill: #111827;"/>
+                <Label text="Choisissez les pages, prévisualisez-les et changez leur orientation"
+                       style="-fx-font-size: 14px;
+                              -fx-text-fill: #64748b;"/>
+            </VBox>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="16"
+              style="-fx-padding: 30 40 30 40;">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button fx:id="chooseButton"
+                        text="Choisir un PDF"
+                        onAction="#choosePdf"
+                        styleClass="primary-button"/>
+                <Label fx:id="fileLabel"
+                       text="Aucun fichier sélectionné"
+                       style="-fx-text-fill: #64748b;"/>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Mot de passe (si le PDF est protégé) :"/>
+                <PasswordField fx:id="passwordField"
+                               promptText="Facultatif"
+                               onAction="#loadPages"/>
+                <Button fx:id="loadButton"
+                        text="Charger les pages"
+                        onAction="#loadPages"
+                        styleClass="secondary-button"/>
+            </HBox>
+            <Label text="Cochez les pages à pivoter (sélection multiple possible)"
+                   style="-fx-font-size: 15px;
+                          -fx-font-weight: bold;
+                          -fx-text-fill: #1e293b;"/>
+            <HBox spacing="16" VBox.vgrow="ALWAYS">
+                <VBox spacing="8"
+                      prefWidth="210"
+                      HBox.hgrow="NEVER">
+                    <HBox spacing="8">
+                        <Button fx:id="selectAllButton"
+                                text="Tout sélectionner"
+                                onAction="#selectAllPages"
+                                styleClass="secondary-button"/>
+                        <Button fx:id="clearSelectionButton"
+                                text="Effacer"
+                                onAction="#clearSelection"
+                                styleClass="secondary-button"/>
+                    </HBox>
+                    <ListView fx:id="pageList"
+                              VBox.vgrow="ALWAYS">
+                        <placeholder>
+                            <Label text="Sélectionnez un PDF"/>
+                        </placeholder>
+                    </ListView>
+                </VBox>
+                <VBox spacing="8"
+                      HBox.hgrow="ALWAYS"
+                      style="-fx-padding: 12;
+                             -fx-background-color: white;
+                             -fx-border-color: #cbd5df;
+                             -fx-border-radius: 4;">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Aperçu"
+                               style="-fx-font-size: 15px;
+                                      -fx-font-weight: bold;
+                                      -fx-text-fill: #1e293b;"/>
+                        <Label fx:id="previewPageLabel"
+                               style="-fx-text-fill: #64748b;"/>
+                    </HBox>
+                    <Label fx:id="previewStatusLabel"
+                           text="Sélectionnez une page pour l'afficher."
+                           wrapText="true"
+                           style="-fx-text-fill: #64748b;"/>
+                    <ScrollPane fitToWidth="true"
+                                fitToHeight="true"
+                                pannable="true"
+                                VBox.vgrow="ALWAYS"
+                                style="-fx-background-color: transparent;
+                                       -fx-border-color: transparent;">
+                        <content>
+                            <StackPane style="-fx-padding: 8;">
+                                <ImageView fx:id="previewImage"
+                                           preserveRatio="true"
+                                           smooth="true"
+                                           fitWidth="520"
+                                           fitHeight="620"/>
+                            </StackPane>
+                        </content>
+                    </ScrollPane>
+                </VBox>
+            </HBox>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="Angle de rotation :"
+                       style="-fx-font-weight: bold;
+                              -fx-text-fill: #1e293b;"/>
+                <ComboBox fx:id="angleChoice"
+                          prefWidth="90"/>
+                <Button fx:id="applyRotationButton"
+                        text="Appliquer aux pages cochées"
+                        onAction="#applyRotationToSelected"
+                        styleClass="secondary-button"/>
+            </HBox>
+            <HBox spacing="12"
+                  alignment="CENTER_LEFT">
+                <Button fx:id="saveButton"
+                        text="Choisir la destination et enregistrer"
+                        onAction="#savePdf"
+                        styleClass="primary-button"/>
+                <ProgressIndicator fx:id="progressIndicator"
+                                   prefWidth="28"
+                                   prefHeight="28"
+                                   visible="false"
+                                   managed="false"/>
+                <Label fx:id="statusLabel"
+                       wrapText="true"
+                       style="-fx-text-fill: #64748b;"/>
+            </HBox>
+        </VBox>
+    </center>
+
+</BorderPane>
